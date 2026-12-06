@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Guía Interactiva: Sistemas Operativos, BIOS y Gestión de Recursos</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap"
+        rel="stylesheet">
+</head>
+
+<body>
+
+    <!-- Barra de progreso de lectura -->
+    <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <!-- Encabezado Principal -->
+    <header class="hero">
+        <div class="container">
+            <span class="badge">Recurso Académico Interactivo • Arquitectura y SO</span>
+            <h1>Configuración de Firmware, Despliegue e Ingeniería de Sistemas Operativos</h1>
+            <p class="subtitle">Explora paso a paso cómo arranca una computadora, las diferencias entre entornos libres
+                y propietarios, y cómo el núcleo administra procesos, usuarios y almacenamiento.</p>
+        </div>
+    </header>
+
+    <!-- Contenedor Principal -->
+    <div class="container main-layout">
+
+        <!-- Índice Lateral Fijo -->
+        <aside class="sidebar">
+            <nav class="toc">
+                <h3>Mapa de Estudio</h3>
+                <ul>
+                    <li><a href="#tema-1" class="nav-link">1 Configuración de la BIOS</a></li>
+                    <li><a href="#tema-1.1" class="nav-link">1.1 Instalación e Interfaces</a></li>
+                    <li><a href="#tema-1.2" class="nav-link">1.2 Procesos, Usuarios y Grupos</a></li>
+                    <li><a href="#tema-1.3" class="nav-link">1.3 Gestión de Almacenamiento</a></li>
+                    <li><a href="#autoevaluacion" class="nav-link">Test de Repaso Interactivo</a></li>
+                    <li><a href="#creditos" class="nav-link">Integrantes y Sección</a></li>
+                </ul>
+
+                <div class="study-tip">
+                    <strong>💡 Tip de estudio:</strong> Usa los botones interactivos, pestañas y el simulador de
+                    permisos dentro de cada unidad para practicar los conceptos clave.
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Cuerpo Principal -->
+        <main class="content">
+
+            <!-- ==========================================
+                 UNIDAD 1: CONFIGURACIÓN DE LA BIOS
+            =========================================== -->
+            <article id="tema-1" class="blog-section">
+                <div class="section-header">
+                    <span class="chapter-num">Unidad 1</span>
+                    <h2>Configuración de la BIOS y Transición a UEFI</h2>
+                </div>
+
+                <p>El <strong>BIOS</strong> (<em>Basic Input/Output System</em>) es el firmware esencial almacenado en
+                    un chip de memoria no volátil (EEPROM/Flash) integrado en la placa base. Constituye el puente
+                    inicial entre el hardware físico y el sistema operativo, encargándose de inicializar los componentes
+                    críticos antes de ceder el control al gestor de arranque.</p>
+
+                <div class="image-gallery">
+                    <figure class="article-img">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/3a/AwardBIOS_setup_utility.png/800px-AwardBIOS_setup_utility.png"
+                            alt="Interfaz clásica CMOS Setup Utility">
+                        <figcaption><strong>BIOS Tradicional (Legacy):</strong> Interfaz textual controlada
+                            exclusivamente por teclado, limitada al modo real de 16 bits y particiones MBR.</figcaption>
+                    </figure>
+                    <figure class="article-img">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/4/45/Uefi_Boot_Process.svg/800px-Uefi_Boot_Process.svg.png"
+                            alt="Diagrama del proceso de arranque UEFI">
+                        <figcaption><strong>Arquitectura UEFI moderna:</strong> Esquema técnico de las fases de arranque
+                            (SEC, PEI, DXE, BDS) hasta la carga del núcleo del SO.</figcaption>
+                    </figure>
+                </div>
+
+                <h3>Fases críticas del arranque (POST y Bootloader)</h3>
+                <p>Al presionar el botón de encendido, el procesador ejecuta la rutina <strong>POST</strong>
+                    (<em>Power-On Self-Test</em>). Si detecta fallos en la memoria RAM, tarjeta gráfica o CPU, emite
+                    códigos sonoros (<em>beeps</em>) o códigos LED de diagnóstico. Superada esta fase, lee el orden de
+                    arranque configurado en la memoria <strong>CMOS</strong> (respaldada por la batería CR2032 de la
+                    placa).</p>
+
+                <!-- Acordeones Educativos -->
+                <div class="accordion-group">
+                    <div class="accordion-item">
+                        <button class="accordion-btn">🔧 Parámetros esenciales de configuración en BIOS/UEFI
+                            <span>+</span></button>
+                        <div class="accordion-content">
+                            <ul>
+                                <li><strong>Boot Priority (Secuencia de Arranque):</strong> Define si el equipo buscará
+                                    el sistema operativo primero en una unidad USB/DVD (útil para instalar un SO), en un
+                                    disco NVMe/SATA o mediante red (PXE).</li>
+                                <li><strong>Modo SATA (AHCI vs. RAID vs. IDE):</strong> <em>AHCI</em> habilita funciones
+                                    modernas como el intercambio en caliente y NCQ para discos SSD; <em>RAID</em>
+                                    permite arreglos de redundancia o velocidad.</li>
+                                <li><strong>Virtualización por Hardware (Intel VT-x / AMD-V):</strong> Imprescindible
+                                    habilitarlo para ejecutar máquinas virtuales de 64 bits en VirtualBox, VMware o
+                                    Hyper-V.</li>
+                                <li><strong>Secure Boot y TPM 2.0:</strong> Verifican criptográficamente que el gestor
+                                    de arranque no haya sido alterado por rootkits antes de cargar el sistema.</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="accordion-item">
+                        <button class="accordion-btn">⚖️ Tabla Comparativa: BIOS Legacy vs. UEFI <span>+</span></button>
+                        <div class="accordion-content">
+                            <table class="edu-table">
+                                <thead>
+                                    <tr>
+                                        <th>Característica</th>
+                                        <th>BIOS Tradicional</th>
+                                        <th>UEFI (Unified Extensible Firmware Interface)</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><strong>Tabla de Particiones</strong></td>
+                                        <td>MBR (máximo 4 particiones primarias)</td>
+                                        <td>GPT (hasta 128 particiones sin límite práctico)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Capacidad Máxima de Disco</strong></td>
+                                        <td>Hasta 2.2 TB</td>
+                                        <td>Hasta 9.4 Zettabytes (ZB)</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Interfaz y Periféricos</strong></td>
+                                        <td>Solo texto y teclado</td>
+                                        <td>Interfaz gráfica (GUI), soporte de ratón y red</td>
+                                    </tr>
+                                    <tr>
+                                        <td><strong>Seguridad de Arranque</strong></td>
+                                        <td>Básica (contraseña de acceso)</td>
+                                        <td>Arranque Seguro (Secure Boot) con firmas digitales</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- ==========================================
+                 UNIDAD 1.1: PROCESO DE INSTALACIÓN E INTERFACES
+            =========================================== -->
+            <article id="tema-1.1" class="blog-section">
+                <div class="section-header">
+                    <span class="chapter-num">Unidad 1.1</span>
+                    <h2>Proceso de Instalación (Libres y Propietarios), Interfaces y Tecnologías</h2>
+                </div>
+
+                <p>Instalar un sistema operativo implica preparar el medio de almacenamiento (particionado y formateo),
+                    transferir la imagen del núcleo (<em>kernel</em>) y los controladores de dispositivos, y establecer
+                    los parámetros iniciales de red, localización y seguridad.</p>
+
+                <div class="image-gallery">
+                    <figure class="article-img">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/c/cd/Ubuntu_22.04_Desktop_Spanish.png/800px-Ubuntu_22.04_Desktop_Spanish.png"
+                            alt="Escritorio Ubuntu GNU/Linux">
+                        <figcaption><strong>Sistema Libre (Ubuntu Linux):</strong> Utiliza el instalador
+                            Ubiquity/Subiquity, entornos Live-USB y el gestor de arranque GRUB2.</figcaption>
+                    </figure>
+                    <figure class="article-img">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/2/29/Linux_command-line._Bash._GNOME_Terminal._screenshot.png/800px-Linux_command-line._Bash._GNOME_Terminal._screenshot.png"
+                            alt="Interfaz de Línea de Comandos Bash">
+                        <figcaption><strong>Interfaz CLI (Bash):</strong> Fundamental en servidores y administración
+                            avanzada para ejecutar scripts y automatizar instalaciones.</figcaption>
+                    </figure>
+                </div>
+
+                <!-- Pestañas Interactivas -->
+                <h3>Explora los modelos y tecnologías (Haz clic en las pestañas)</h3>
+                <div class="tabs-container">
+                    <div class="tabs-header">
+                        <button class="tab-btn active" data-tab="libres">Sistemas Libres</button>
+                        <button class="tab-btn" data-tab="propietarios">Sistemas Propietarios</button>
+                        <button class="tab-btn" data-tab="interfaces">Interfaces (GUI vs CLI)</button>
+                        <button class="tab-btn" data-tab="tecnologias">Tecnologías Modernas</button>
+                    </div>
+
+                    <div class="tab-content active" id="libres">
+                        <h4>Software Libre y de Código Abierto (GNU/Linux, FreeBSD)</h4>
+                        <p>Regidos por licencias como <strong>GNU GPL</strong> o <strong>BSD</strong>, garantizan las
+                            cuatro libertades esenciales (usar, estudiar, modificar y distribuir). Durante la
+                            instalación permiten:</p>
+                        <ul>
+                            <li>Ejecutar el sistema completo desde la memoria RAM antes de tocar el disco (modo
+                                <strong>Live</strong>).</li>
+                            <li>Elegir sistemas de archivos avanzados (ext4, Btrfs, ZFS) y configurar volúmenes lógicos
+                                (LVM) o cifrado LUKS desde el asistente.</li>
+                            <li>Instalar gestores como <strong>GRUB</strong> para convivir en arranque dual (<em>Dual
+                                    Boot</em>) junto a otros sistemas operativos.</li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-content" id="propietarios">
+                        <h4>Software Propietario o Privativo (Windows, macOS)</h4>
+                        <p>El código fuente está protegido por derechos de autor comerciales y su instalación se rige
+                            por acuerdos <strong>EULA</strong> (Licencia de Usuario Final):</p>
+                        <ul>
+                            <li><strong>Windows:</strong> Emplea el entorno de preinstalación <em>WinPE</em>, particiona
+                                automáticamente en NTFS creando particiones ocultas de recuperación y EFI, y activa la
+                                licencia vinculándola al hardware (HWID) o cuenta Microsoft.</li>
+                            <li><strong>macOS:</strong> Se instala mediante <em>macOS Recovery</em> sobre sistemas de
+                                archivos APFS, optimizado exclusivamente para hardware Apple Silicon o Intel
+                                certificado.</li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-content" id="interfaces">
+                        <h4>Interfaces de Usuario: GUI vs. CLI</h4>
+                        <p>Todo sistema operativo ofrece capas de abstracción para comunicarse con el usuario:</p>
+                        <ul>
+                            <li><strong>GUI (Graphical User Interface):</strong> Basada en metáforas visuales (ventanas,
+                                iconos, menús). En Linux es modular (X11/Wayland + GNOME, KDE, XFCE), mientras que en
+                                Windows y macOS está integrada en el núcleo gráfico.</li>
+                            <li><strong>CLI (Command-Line Interface):</strong> Intérpretes de comandos como <em>Bash,
+                                    Zsh, PowerShell o CMD</em>. Consumen mínimos recursos de hardware y permiten
+                                administrar servidores remotos vía SSH.</li>
+                        </ul>
+                    </div>
+
+                    <div class="tab-content" id="tecnologias">
+                        <h4>Tecnologías Actuales de Despliegue</h4>
+                        <p>Hoy en día, las organizaciones no instalan equipos uno por uno manualmente:</p>
+                        <ul>
+                            <li><strong>Instalación desatendida y PXE:</strong> Arranque por red usando archivos de
+                                respuestas automáticas (Kickstart en Red Hat, Preseed/Autoinstall en Ubuntu, Sysprep/WDS
+                                en Windows).</li>
+                            <li><strong>Virtualización (Hipervisores):</strong> Ejecución de múltiples SO invitados
+                                sobre un mismo hardware físico (VMware ESXi, Proxmox, KVM, VirtualBox).</li>
+                            <li><strong>Contenedores (Docker / Podman):</strong> Empaquetan aplicaciones compartiendo el
+                                kernel del anfitrión sin necesidad de instalar un SO completo por cada servicio.</li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+
+            <!-- ==========================================
+                 UNIDAD 1.2: GESTIÓN DE PROCESOS, USUARIOS Y GRUPOS
+            =========================================== -->
+            <article id="tema-1.2" class="blog-section">
+                <div class="section-header">
+                    <span class="chapter-num">Unidad 1.2</span>
+                    <h2>Gestión de Procesos, Usuarios y Grupos</h2>
+                </div>
+
+                <p>El núcleo (<em>kernel</em>) actúa como director de orquesta: reparte los ciclos del procesador entre
+                    decenas de tareas simultáneas y garantiza que ningún usuario o programa invada la memoria o los
+                    archivos de otro.</p>
+
+                <div class="image-gallery">
+                    <figure class="article-img">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/83/Process_states.svg/800px-Process_states.svg.png"
+                            alt="Diagrama de estados de un proceso">
+                        <figcaption><strong>Ciclo de vida de un proceso:</strong> Transiciones entre los estados Nuevo,
+                            Listo (Ready), En Ejecución (Running), Bloqueado/Esperando y Terminado.</figcaption>
+                    </figure>
+                    <figure class="article-img">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/e/e1/Htop_1.0.2.png/800px-Htop_1.0.2.png"
+                            alt="Monitor de procesos htop en Linux">
+                        <figcaption><strong>Monitorización en tiempo real (htop):</strong> Visualización de PID,
+                            prioridad (NI), consumo de CPU/RAM y usuario propietario de cada proceso.</figcaption>
+                    </figure>
+                </div>
+
+                <h3>Planificación de Procesos (CPU Scheduling)</h3>
+                <p>Cada proceso se identifica mediante un número único llamado <strong>PID</strong> (<em>Process
+                        ID</em>) y se describe internamente en un <strong>PCB</strong> (Bloque de Control de Proceso).
+                    Para lograr la multitarea preventiva, el planificador aplica algoritmos como:</p>
+                <ul>
+                    <li><strong>Round-Robin (Turno Circular):</strong> Asigna a cada proceso una pequeña fracción de
+                        tiempo (<em>quantum</em>) en orden circular.</li>
+                    <li><strong>Planificación por Prioridades / Multinivel:</strong> Da preferencia a tareas críticas
+                        del sistema o procesos interactivos frente a tareas en segundo plano.</li>
+                </ul>
+
+                <h3>Administración de Usuarios, Grupos y Permisos</h3>
+                <p>En entornos multiusuario (POSIX/Unix y Windows NT), los privilegios se estructuran en tres niveles:
+                    el <strong>Propietario (User)</strong>, el <strong>Grupo (Group)</strong> y <strong>Otros
+                        (Others)</strong>. Cada entidad recibe permisos de Lectura (<code>r = 4</code>), Escritura
+                    (<code>w = 2</code>) y Ejecución (<code>x = 1</code>).</p>
+
+                <!-- SIMULADOR INTERACTIVO DE PERMISOS CHMOD -->
+                <div class="simulator-box">
+                    <h4>🧪 Laboratorio Interactivo: Calculadora de Permisos (chmod)</h4>
+                    <p class="sim-desc">Marca o desmarca las casillas para ver cómo el sistema operativo calcula los
+                        permisos octales y simbólicos de un archivo o directorio:</p>
+
+                    <div class="chmod-grid">
+                        <div class="chmod-col">
+                            <h5>Propietario (User)</h5>
+                            <label><input type="checkbox" class="perm-check" data-val="400" checked> Lectura (r)</label>
+                            <label><input type="checkbox" class="perm-check" data-val="200" checked> Escritura
+                                (w)</label>
+                            <label><input type="checkbox" class="perm-check" data-val="100" checked> Ejecución
+                                (x)</label>
+                        </div>
+                        <div class="chmod-col">
+                            <h5>Grupo (Group)</h5>
+                            <label><input type="checkbox" class="perm-check" data-val="40" checked> Lectura (r)</label>
+                            <label><input type="checkbox" class="perm-check" data-val="20"> Escritura (w)</label>
+                            <label><input type="checkbox" class="perm-check" data-val="10" checked> Ejecución
+                                (x)</label>
+                        </div>
+                        <div class="chmod-col">
+                            <h5>Otros (Others)</h5>
+                            <label><input type="checkbox" class="perm-check" data-val="4" checked> Lectura (r)</label>
+                            <label><input type="checkbox" class="perm-check" data-val="2"> Escritura (w)</label>
+                            <label><input type="checkbox" class="perm-check" data-val="1" checked> Ejecución (x)</label>
+                        </div>
+                    </div>
+
+                    <div class="chmod-result">
+                        <div>Notación Octal: <strong id="octalOutput">755</strong></div>
+                        <div>Notación Simbólica: <code id="symbolicOutput">-rwxr-xr-x</code></div>
+                        <div>Comando Terminal: <code id="commandOutput">chmod 755 archivo.sh</code></div>
+                    </div>
+                </div>
+            </article>
+
+            <!-- ==========================================
+                 UNIDAD 1.3: GESTIÓN DE ALMACENAMIENTO
+            =========================================== -->
+            <article id="tema-1.3" class="blog-section">
+                <div class="section-header">
+                    <span class="chapter-num">Unidad 1.3</span>
+                    <h2>Gestión de Almacenamiento y Sistemas de Archivos</h2>
+                </div>
+
+                <p>La gestión de almacenamiento abstrae la complejidad física de los platos magnéticos (HDD) o celdas de
+                    memoria flash NAND (SSD/NVMe), presentando al usuario una estructura lógica organizada de carpetas y
+                    archivos.</p>
+
+                <div class="image-gallery">
+                    <figure class="article-img">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/34/Filesystem_hierarchy_standard.svg/800px-Filesystem_hierarchy_standard.svg.png"
+                            alt="Jerarquía estándar de directorios Unix/Linux">
+                        <figcaption><strong>Estándar FHS (Filesystem Hierarchy Standard):</strong> Estructura en árbol
+                            invertido desde la raíz (<code>/</code>) con directorios especializados (<code>/bin</code>,
+                            <code>/etc</code>, <code>/home</code>, <code>/var</code>).</figcaption>
+                    </figure>
+                    <figure class="article-img">
+                        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/6/6e/Virtual_memory.svg/800px-Virtual_memory.svg.png"
+                            alt="Esquema de Memoria Virtual y Paginación">
+                        <figcaption><strong>Gestión de Memoria Virtual:</strong> Mapeo mediante la MMU (Unidad de
+                            Gestión de Memoria) entre direcciones virtuales, memoria RAM física y espacio Swap en disco.
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <h3>Sistemas de Archivos Principales</h3>
+                <p>Un sistema de archivos define cómo se almacenan, indexan y recuperan los datos mediante estructuras
+                    como <strong>inodos</strong> (en Unix/Linux) o la <strong>Tabla Maestra de Archivos - MFT</strong>
+                    (en Windows):</p>
+
+                <div class="comparison-grid">
+                    <div class="card">
+                        <h4>ext4 & XFS (Ecosistema Linux)</h4>
+                        <p>Utilizan <strong>Journaling</strong> (registro transaccional) para garantizar la integridad
+                            del sistema ante apagones repentinos, evitando la pérdida de datos y reduciendo tiempos de
+                            verificación.</p>
+                    </div>
+                    <div class="card">
+                        <h4>NTFS & exFAT (Ecosistema Windows/Portable)</h4>
+                        <p><strong>NTFS</strong> integra listas de control de acceso (ACL), compresión y cifrado EFS.
+                            <strong>exFAT</strong> elimina el límite de 4 GB por archivo de FAT32, siendo ideal para
+                            memorias externas.</p>
+                    </div>
+                </div>
+
+                <h3>Jerarquía de Almacenamiento y Memoria Virtual</h3>
+                <p>Para equilibrar velocidad y costo, el sistema administra una pirámide de almacenamiento:
+                    <strong>Registros de CPU &rarr; Caché (L1/L2/L3) &rarr; Memoria RAM &rarr; Almacenamiento Secundario
+                        (SSD/HDD)</strong>. Cuando la RAM se satura, el gestor de memoria mueve páginas inactivas al
+                    área de intercambio (<strong>Swap</strong> o <code>pagefile.sys</code>), permitiendo que los
+                    programas sigan operando de forma estable.</p>
+            </article>
+
+            <!-- ==========================================
+                 AUTOEVALUACIÓN INTERACTIVA
+            =========================================== -->
+            <section id="autoevaluacion" class="blog-section quiz-section">
+                <div class="section-header">
+                    <span class="chapter-num">Comprueba lo aprendido</span>
+                    <h2>Mini-Test de Repaso Rápido</h2>
+                </div>
+                <p>Selecciona la respuesta correcta para validar tus conocimientos sobre las unidades estudiadas:</p>
+
+                <div class="quiz-item" data-correct="b">
+                    <p><strong>1. ¿Cuál es la función principal de la rutina POST ejecutada por la BIOS al encender el
+                            equipo?</strong></p>
+                    <button class="quiz-opt" data-opt="a">Formatear automáticamente el disco duro principal.</button>
+                    <button class="quiz-opt" data-opt="b">Diagnosticar y verificar el estado correcto del hardware
+                        básico (RAM, CPU, video).</button>
+                    <button class="quiz-opt" data-opt="c">Crear cuentas de usuario en el sistema operativo.</button>
+                    <div class="quiz-feedback"></div>
+                </div>
+
+                <div class="quiz-item" data-correct="a">
+                    <p><strong>2. ¿Qué estructura utiliza el kernel para almacenar el PID, estado y registros de cada
+                            proceso activo?</strong></p>
+                    <button class="quiz-opt" data-opt="a">PCB (Process Control Block / Bloque de Control de
+                        Proceso).</button>
+                    <button class="quiz-opt" data-opt="b">MBR (Master Boot Record).</button>
+                    <button class="quiz-opt" data-opt="c">DNS (Domain Name System).</button>
+                    <div class="quiz-feedback"></div>
+                </div>
+
+                <div class="quiz-item" data-correct="c">
+                    <p><strong>3. ¿Qué ventaja clave ofrece UEFI frente a la BIOS tradicional respecto al
+                            almacenamiento?</strong></p>
+                    <button class="quiz-opt" data-opt="a">Solo permite discos menores a 500 GB.</button>
+                    <button class="quiz-opt" data-opt="b">Elimina la necesidad de usar memoria RAM.</button>
+                    <button class="quiz-opt" data-opt="c">Soporta tablas de particiones GPT, superando el límite de 2.2
+                        TB de MBR.</button>
+                    <div class="quiz-feedback"></div>
+                </div>
+            </section>
+
+            <!-- ==========================================
+                 SECCIÓN FINAL: INTEGRANTES Y SECCIÓN
+            =========================================== -->
+            <footer id="creditos" class="student-credits">
+                <div class="credits-header">
+                    <span class="badge-alt">Ficha Académica del Proyecto</span>
+                    <h2>Integrantes y Sección</h2>
+                </div>
+
+                <div class="credits-body">
+                    <div class="section-info">
+                        <p class="label">Sección / Trayecto:</p>
+                        <p class="value">Sección [IF04 - T1-F2]</p>
+
+                        <p class="label" style="margin-top: 14px;">Unidad Curricular:</p>
+                        <p class="value">Arquitectura del Computador 2</p>
+
+                        <p class="label" style="margin-top: 14px;">Temas Desarrollados:</p>
+                        <p class="value" style="font-size: 0.95rem; font-weight: 400;">Configuración de la BIOS</p>
+                    </div>
+
+                    <div class="students-list">
+                        <p class="label">Estudiantes Participantes:</p>
+                        <ul>
+                            <li><strong>01.</strong> [Barrios Noherick] — C.I: [33.354.910]</li>
+                            <li><strong>02.</strong> [Romero Lisbeth] — C.I: [32.656.352]</li>
+                            <li><strong>03.</strong> [Antonio Mauricio] — C.I: [32.274.516]</li>
+                            <li><strong>04.</strong> [Daniel Wilfredo] — C.I: [32.656.166]</li>
+                            <li><strong>05.</strong> [Martinez Emilis] — C.I: [32.517.040]</li>
+
+                        </ul>
+                    </div>
+                </div>
+               
+            </footer>
+
+        </main>
+    </div>
+
+    <!-- Script de Interactividad -->
+    <script>
+        // 1. Barra de progreso de lectura
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+
+        // 2. Acordeones desplegables
+        document.querySelectorAll('.accordion-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const content = btn.nextElementSibling;
+                const icon = btn.querySelector('span');
+                const isOpen = content.style.maxHeight;
+
+                if (isOpen) {
+                    content.style.maxHeight = null;
+                    icon.textContent = '+';
+                    btn.classList.remove('active');
+                } else {
+                    content.style.maxHeight = content.scrollHeight + 'px';
+                    icon.textContent = '−';
+                    btn.classList.add('active');
+                }
+            });
+        });
+
+        // 3. Sistema de Pestañas (Tabs)
+        document.querySelectorAll('.tab-btn').forEach(button => {
+            button.addEventListener('click', () => {
+                const tabId = button.getAttribute('data-tab');
+
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+                button.classList.add('active');
+                document.getElementById(tabId).classList.add('active');
+            });
+        });
+
+        // 4. Simulador Interactivo de Permisos (chmod)
+        const checkboxes = document.querySelectorAll('.perm-check');
+        function updateChmod() {
+            let u = 0, g = 0, o = 0;
+            checkboxes.forEach(cb => {
+                if (cb.checked) {
+                    const val = parseInt(cb.getAttribute('data-val'));
+                    if (val >= 100) u += val / 100;
+                    else if (val >= 10) g += val / 10;
+                    else o += val;
+                }
+            });
+
+            const octal = `${u}${g}${o}`;
+            const toSym = (n) => ((n & 4) ? 'r' : '-') + ((n & 2) ? 'w' : '-') + ((n & 1) ? 'x' : '-');
+            const symbolic = `-${toSym(u)}${toSym(g)}${toSym(o)}`;
+
+            document.getElementById('octalOutput').textContent = octal;
+            document.getElementById('symbolicOutput').textContent = symbolic;
+            document.getElementById('commandOutput').textContent = `chmod ${octal} archivo.sh`;
+        }
+        checkboxes.forEach(cb => cb.addEventListener('change', updateChmod));
+
+        // 5. Mini-Test Interactivo
+        document.querySelectorAll('.quiz-item').forEach(item => {
+            const correctOpt = item.getAttribute('data-correct');
+            const feedback = item.querySelector('.quiz-feedback');
+            const buttons = item.querySelectorAll('.quiz-opt');
+
+            buttons.forEach(btn => {
+                btn.addEventListener('click', () => {
+                    buttons.forEach(b => b.classList.remove('correct', 'wrong'));
+                    const chosen = btn.getAttribute('data-opt');
+
+                    if (chosen === correctOpt) {
+                        btn.classList.add('correct');
+                        feedback.textContent = '✅ ¡Correcto! Concepto dominado.';
+                        feedback.style.color = '#15803d';
+                    } else {
+                        btn.classList.add('wrong');
+                        feedback.textContent = '❌ Incorrecto. Revisa la sección correspondiente e inténtalo de nuevo.';
+                        feedback.style.color = '#b91c1c';
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+
+</html>
